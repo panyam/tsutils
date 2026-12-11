@@ -1,11 +1,24 @@
 import { Timestamp } from "./types";
 
+export interface BaseEntityConfig {
+  isActive?: boolean;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export interface ResourceConfig extends BaseEntityConfig {
+  id?: string;
+  userId?: string;
+  visibility?: string;
+  visibleTo?: string[];
+}
+
 export class BaseEntity {
   isActive: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 
-  constructor(config?: any) {
+  constructor(config?: BaseEntityConfig) {
     config = config || {};
     this.isActive = config.isActive == false ? false : true;
     this.createdAt = config.createdAt || Date.now();
@@ -26,12 +39,12 @@ export class Resource extends BaseEntity {
   // Who can see this score
   visibleTo: string[];
 
-  constructor(config?: any) {
+  constructor(config?: ResourceConfig) {
     super((config = config || {}));
     this.id = "" + (config.id || "");
     this.userId = "" + (config.userId || "");
     this.visibleTo = config.visibleTo || [];
-    this.visibility = (config.visibility || "private").toLowerCase();
+    this.visibility = (config.visibility || "private").toLowerCase() as Resource["visibility"];
   }
 
   isVisibleTo(userId: string | null): boolean {

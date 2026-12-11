@@ -2,8 +2,20 @@ import { Undefined } from "./types";
 import * as Geom from "./geom";
 import { Browser } from "./browser";
 
-declare const $: any;
-const fontMetrics: { [key: string]: any } = {};
+// The parts of jQuery getFontMetrics uses.
+interface JQueryLike {
+  [index: number]: HTMLElement;
+  css(name: string, value: string | number): void;
+  append(child: JQueryLike): void;
+  remove(): void;
+}
+declare const $: (selector: string | HTMLElement) => JQueryLike;
+
+export interface FontMetrics {
+  height: number;
+  size: number;
+}
+const fontMetrics: { [family: string]: { [size: number]: FontMetrics } } = {};
 
 /**
  * Calculates the bounding box for an svg element in a consistent way across
@@ -25,7 +37,7 @@ export function svgBBox(element: SVGGraphicsElement): Geom.Rect {
   return bbox;
 }
 
-export function getFontMetrics(fontFamily: string, fontSize: number): any {
+export function getFontMetrics(fontFamily: string, fontSize: number): FontMetrics {
   if (!(fontFamily in fontMetrics)) {
     fontMetrics[fontFamily] = {};
   }
@@ -34,7 +46,7 @@ export function getFontMetrics(fontFamily: string, fontSize: number): any {
     const a = $("<div style='position:absolute;top:0;left:0'>M</div>");
     a.css("font-family", fontFamily);
     a.css("font-size", fontSize);
-    $($(document)[0].body).append(a);
+    $(document.body).append(a);
     familyMetrics[fontSize] = {
       height: a[0].offsetHeight,
       size: fontSize,
@@ -62,7 +74,7 @@ export function forEachNode(elem: Element, visitor: (child: ChildNode, index: nu
   }
 }
 
-export function forEachAttribute(elem: Element, visitor: (name: string, value: any) => Undefined<boolean>) {
+export function forEachAttribute(elem: Element, visitor: (name: string, value: string) => Undefined<boolean>) {
   const nodeNameMap = elem.attributes;
   for (let i = 0; i < nodeNameMap.length; i++) {
     const attrib = nodeNameMap[i];
@@ -74,7 +86,7 @@ export function forEachAttribute(elem: Element, visitor: (name: string, value: a
  * Processing of different kinds of attributes.
  */
 export function parseCSSStyles(value: string) {
-  const out: any = {};
+  const out: { [key: string]: string } = {};
   if (value && value != null) {
     const values = value.split(";");
     values.forEach(function (elem) {
@@ -93,7 +105,7 @@ export function parseCSSStyles(value: string) {
   return out;
 }
 
-export function getAttr(elem: Element, attrib: string, ...validators: any) {
+export function getAttr(elem: Element, attrib: string, ...validators: ((value: string | null) => string | null)[]) {
   let value = elem.getAttribute(attrib);
   for (let i = 0; i < validators.length; i++) {
     value = validators[i](value);
@@ -109,21 +121,34 @@ export function ensureAttr(elem: Element, attrib: string) {
   return value;
 }
 
-export function setAttr(elem: Element, name: string, value: any) {
-  return elem.setAttribute(name, value);
+export function setAttr(elem: Element, name: string, value: unknown) {
+  return elem.setAttribute(name, String(value));
 }
 
-export function getAttrOrStyle(elem: Element, attribName: string, cssStyles: any, styleName: string) {
+export function getAttrOrStyle(
+  elem: Element,
+  attribName: string,
+  cssStyles: { [key: string]: string },
+  styleName: string,
+): string {
   return elem.getAttribute(attribName) || cssStyles[styleName];
 }
 
-export function createSVGNode<T extends SVGGraphicsElement>(nodename: string, config?: any): any {
+export interface NodeConfig {
+  ns?: string;
+  doc?: Document;
+  attrs?: { [name: string]: unknown };
+  text?: string;
+  parent?: Node | null;
+}
+
+export function createSVGNode<T extends SVGGraphicsElement>(nodename: string, config?: NodeConfig): T {
   config = config || {};
   config.ns = "http://www.w3.org/2000/svg";
   return createNode(nodename, config) as T;
 }
 
-export function createNode(nodename: string, config?: any): Element {
+export function createNode(nodename: string, config?: NodeConfig): Element {
   let out;
   config = config || {};
   const ns = config.ns;
@@ -138,7 +163,7 @@ export function createNode(nodename: string, config?: any): Element {
   }
   for (const attr in attrs || {}) {
     const value = attrs[attr];
-    out.setAttribute(attr, value);
+    out.setAttribute(attr, String(value));
   }
   if (text) {
     out.textContent = text;
@@ -169,18 +194,21 @@ export function insertAfter(node: Node, ...newNodes: Node[]): boolean {
   return true;
 }
 
-export function getCSS(elem: Element, attr: string): any {
-  return (elem as any).style[attr];
+// An element's style, indexed by camelCase property name.
+type StyleMap = { [attr: string]: unknown };
+
+export function getCSS(elem: Element, attr: string): string {
+  return ((elem as HTMLElement).style as unknown as StyleMap)[attr] as string;
 }
 
-export function setCSS(elem: Element, attr: string, value: any): void {
-  (elem as any).style[attr] = value;
+export function setCSS(elem: Element, attr: string, value: unknown): void {
+  ((elem as HTMLElement).style as unknown as StyleMap)[attr] = value;
 }
 
-export function ensureElement(elemOrId: Element | string, root: any = null): Element {
+export function ensureElement(elemOrId: Element | string, root: ParentNode | null = null): Element {
   if (typeof elemOrId === "string") {
     if (root == null) root = document;
-    return root.querySelector(elemOrId);
+    return root.querySelector(elemOrId) as Element;
   } else {
     return elemOrId;
   }

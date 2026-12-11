@@ -4,9 +4,10 @@ export function* streamArray<V>(arr: ReadonlyArray<V>): Generator<[number, V]> {
   }
 }
 
-export function* streamDict<K extends string | number, V>(dict: any): Generator<[K, V]> {
-  for (const key in dict) {
-    yield [key as K, dict[key] as V];
+export function* streamDict<K extends string | number, V>(dict: unknown): Generator<[K, V]> {
+  const entries = dict as Record<string, V>;
+  for (const key in entries) {
+    yield [key as K, entries[key]];
   }
 }
 

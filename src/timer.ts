@@ -31,9 +31,9 @@ export class Timer {
         if (timestamp - this.lastRefreshAt >= this.refreshInterval) {
           try {
             this.stepFunc(timestamp);
-          } catch (err: any) {
+          } catch (err) {
             console.log("Error from Timer Handler: ", err);
-            alert("Error from Timer Handler: " + err.message);
+            alert("Error from Timer Handler: " + (err instanceof Error ? err.message : String(err)));
             return;
           }
           this.lastRefreshAt = timestamp;

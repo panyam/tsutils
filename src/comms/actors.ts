@@ -22,7 +22,7 @@ export abstract class Actor {
   /**
    * Called to handle a Send message to this actor.
    */
-  processSend(send: Send): void {
+  processSend(_send: Send): void {
     // Drop it
   }
 
@@ -84,12 +84,14 @@ export abstract class Message {
    * Data that can be set by the source actor that only *it* can
    * use.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped by design; readers would need casts if it were unknown.
   sourceData: any = null;
 
   /**
    * Message payload.
    * Specific to the message.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped by design; readers would need casts if it were unknown.
   payload: any = null;
 
   /**
@@ -148,9 +150,10 @@ export class Reply extends ForwardableBase<Reply> {
   /**
    * If Reply is an error then a few summary fields about the error.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped by design; readers would need casts if it were unknown.
   error?: any;
 
-  constructor(responseTo: Send, error?: any) {
+  constructor(responseTo: Send, error?: unknown) {
     // Reverse target and source
     super(responseTo.name, responseTo.target, responseTo.source);
     assert(responseTo.reply == null, "Send's reply has already been set");
@@ -160,7 +163,7 @@ export class Reply extends ForwardableBase<Reply> {
     responseTo.reply = this;
   }
 
-  spawn(responseTo: Send, error?: any): Reply {
+  spawn(responseTo: Send, error?: unknown): Reply {
     const child = new Reply(responseTo, error);
     child.setSpawnedFrom(this);
     return child;
@@ -195,7 +198,7 @@ export class Send extends ForwardableBase<Send> {
     return child;
   }
 
-  spawnReply(error?: any): Reply {
+  spawnReply(error?: unknown): Reply {
     return new Reply(this, error);
   }
 }
