@@ -17,6 +17,8 @@ export default tseslint.config(
       "@typescript-eslint/no-var-requires": "off",
       "@typescript-eslint/no-use-before-define": "off",
       "@typescript-eslint/no-namespace": "off",
+      // A base-class hook that ignores its argument names it with a leading underscore.
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     },
   },
 );
