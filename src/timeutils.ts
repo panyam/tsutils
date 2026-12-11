@@ -1,5 +1,3 @@
-import { Nullable } from "./types";
-
 export const ONE_MUS = 1000;
 export const ONE_MS = 1000000;
 export const ONE_SEC = 1000000000;
@@ -7,7 +5,7 @@ export const ONE_MIN = 60000000000;
 export const ONE_HOUR = 3600000000000;
 
 export interface Diagnostics {
-  notifyTimeTaken(time: number, label: string, source: any): void;
+  notifyTimeTaken(time: number, label: string, source: unknown): void;
 }
 
 export function Hours(val: number): number {

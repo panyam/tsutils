@@ -4,7 +4,10 @@ export interface Coords {
 }
 
 export class Point implements Coords {
-  constructor(public x = 0, public y = 0) {}
+  constructor(
+    public x = 0,
+    public y = 0,
+  ) {}
 }
 
 export class Size {
@@ -17,7 +20,12 @@ export class Size {
 }
 
 export class Insets {
-  constructor(public left = 0, public top = 0, public right = 0, public bottom = 0) {}
+  constructor(
+    public left = 0,
+    public top = 0,
+    public right = 0,
+    public bottom = 0,
+  ) {}
 }
 
 export interface BBox {
@@ -28,7 +36,12 @@ export interface BBox {
 }
 
 export class Rect implements BBox {
-  constructor(public x = 0, public y = 0, public width = 0, public height = 0) {}
+  constructor(
+    public x = 0,
+    public y = 0,
+    public width = 0,
+    public height = 0,
+  ) {}
 
   static from(box: BBox): Rect {
     return new Rect(box.x, box.y, box.width, box.height);

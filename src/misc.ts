@@ -9,15 +9,15 @@ export function encodeAs(value: number, alphabet: string): string {
   return out;
 }
 
-export function dictGet(dict: any, key: string, onmissing: any | ((key: string) => any)): any {
+export function dictGet<V>(dict: { [key: string]: V }, key: string, onmissing: V | ((key: string) => V)): V {
   if (!(key in dict)) {
-    if (typeof onmissing === "function") return onmissing(key);
+    if (typeof onmissing === "function") return (onmissing as (key: string) => V)(key);
     else return onmissing;
   }
   return dict[key];
 }
 
-export function ifDefined(value: any, elseVal = null): any {
+export function ifDefined<T>(value: T | undefined, elseVal = null): T | null {
   return typeof value === "undefined" ? elseVal : value;
 }
 
@@ -61,7 +61,7 @@ export function firstIndexOf<T>(
 
 export const getCircularReplacer = () => {
   const seen = new WeakSet();
-  return (key: any, value: any) => {
+  return (key: string, value: unknown) => {
     if (typeof value === "object" && value !== null) {
       if (seen.has(value)) {
         return;
