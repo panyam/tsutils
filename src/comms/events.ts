@@ -21,17 +21,20 @@ export class TEvent {
   /**
    * Source from which this event is originating.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped by design; readers would need casts if it were unknown.
   readonly source: any;
 
   /**
    * Source state that is set by the source of the event only
    * *it* can use.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped by design; readers would need casts if it were unknown.
   sourceState: any = null;
 
   /**
    * Event specific payload.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped by design; readers would need casts if it were unknown.
   payload: any;
 
   /**
@@ -52,7 +55,7 @@ export class TEvent {
    */
   children: TEvent[] = [];
 
-  constructor(name: string, source: any, payload?: any) {
+  constructor(name: string, source: unknown, payload?: unknown) {
     this.name = name;
     this.source = source;
     this.payload = payload;
@@ -68,7 +71,7 @@ export class TEvent {
     else this._rootEvent = msg.rootEvent;
   }
 
-  spawn(name: string, source: any, payload?: any): TEvent {
+  spawn(name: string, source: unknown, payload?: unknown): TEvent {
     const child = new TEvent(name, source, payload);
     child.setSpawnedFrom(this);
     this.children.push(child);
@@ -87,6 +90,7 @@ export class TEvent {
 
 export class State {
   private static counter = 0;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped by design; readers would need casts if it were unknown.
   stateData: any = null;
   readonly id = State.counter++;
 
@@ -94,11 +98,11 @@ export class State {
     return this.constructor.name;
   }
 
-  enter(data: any): void {
+  enter(data: unknown): void {
     this.stateData = data;
   }
 
-  handle(event: TEvent): void {
+  handle(_event: TEvent): void {
     // todo
   }
 }
@@ -118,7 +122,7 @@ export class EventEmitter {
     this._eventHub = hub;
     this.eventHubChanged(oldHub);
   }
-  protected eventHubChanged(oldHub: EventHub | null): void {
+  protected eventHubChanged(_oldHub: EventHub | null): void {
     // Do nothing
     console.log("WARNING - EventHub Change Listener not implemented: ", this.constructor.name);
   }
@@ -165,7 +169,7 @@ export class EventHub {
     return this;
   }
 
-  emit(name: string, source: any, payload?: any): boolean {
+  emit(name: string, source: unknown, payload?: unknown): boolean {
     const evt = new TEvent(name, source, payload);
     if (this._inBatchMode) {
       this._events.push(evt);
@@ -240,7 +244,7 @@ export class StateMachine {
    * @param {String}   state   Name of the new state to enter.
    * @param {Object}   data    State specific data for the state handler to use for the new state.
    */
-  enter(state: string, data: any = null): void {
+  enter(state: string, data: unknown = null): void {
     if (state == "") {
       this._currentState = this._rootState;
     } else {
@@ -292,7 +296,7 @@ export class StateMachine {
   handle(event: TEvent): void {
     if (this._currentState == null) return;
 
-    const nextState: any = this._currentState.handle(event);
+    const nextState: unknown = this._currentState.handle(event);
     if (nextState != null) {
       if (nextState == "") {
         if (this._rootState != null) {
@@ -301,7 +305,7 @@ export class StateMachine {
           throw new Error("Root state has not been set");
         }
       } else {
-        this.enter(nextState);
+        this.enter(String(nextState));
       }
     }
   }

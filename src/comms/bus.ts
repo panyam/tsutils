@@ -1,4 +1,5 @@
 import { EventEmitter } from "events";
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- subscribers type data themselves; unknown would reject their callbacks.
 export type Callback = (eventName: string, data: any) => void;
 
 export class EventBus extends EventEmitter {
@@ -40,7 +41,7 @@ export class EventBus extends EventEmitter {
    * @param eventName Publish an event
    * @param data
    */
-  public publish(eventName: string, data: any): void {
+  public publish(eventName: string, data: unknown): void {
     this.emit(eventName, data);
   }
 }

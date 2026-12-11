@@ -28,7 +28,7 @@ export class ValueList<V extends ListNode<V>> {
     return Array.from(this.values());
   }
 
-  forEach(method: (val: V) => boolean | any): number {
+  forEach(method: (val: V) => unknown): number {
     let tmp: V | null = this._firstChild;
     let count = 0;
     while (tmp != null) {
@@ -196,7 +196,7 @@ export class List<V> {
     return Array.from(this.values());
   }
 
-  forEach(method: (val: V) => boolean | any): number {
+  forEach(method: (val: V) => unknown): number {
     return this.container.forEach((v) => method(v.value));
   }
 

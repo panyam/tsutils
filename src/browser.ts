@@ -1,4 +1,4 @@
-declare let navigator: any;
+declare let navigator: { userAgent: string };
 export class Browser {
   static IS_EXPLORER = () => navigator && navigator.userAgent.indexOf("MSIE") > -1;
   static IS_FIREFOX = () => navigator && navigator.userAgent.indexOf("Firefox") > -1;

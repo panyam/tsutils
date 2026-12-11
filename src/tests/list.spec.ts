@@ -46,8 +46,8 @@ describe("LinkedList tests", () => {
   });
 
   test("Test forEach", () => {
-    const out = [] as any;
-    const out2 = [] as any;
+    const out: number[] = [];
+    const out2: number[] = [];
     const l1 = new L.List(1, 2, 3, 4, 5);
     l1.forEach((v) => out.push(v * 2));
     expect(out).toEqual([2, 4, 6, 8, 10]);
@@ -71,8 +71,6 @@ describe("LinkedList tests", () => {
     const v1 = new Value(1);
     const v2 = new Value(2);
     const v3 = new Value(3);
-    const v4 = new Value(4);
-    const v5 = new Value(5);
     const l = new L.ValueList<Value>();
     l.add(v1);
     expect(v1.prevSibling).toBe(null);

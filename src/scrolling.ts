@@ -1,5 +1,3 @@
-import { Timer } from "./timer";
-
 /**
  * A scroll group allows one to "connect" multiple elements to be
  * scrolled synchronously.
@@ -84,6 +82,9 @@ export interface Scrollable {
   detach(): void;
 }
 
+// An element remembers the ScrollGroup it is attached to.
+type ScrollableElement = HTMLElement & { scrollGroup?: ScrollGroup | null };
+
 /**
  * A wrapper for html elements that can be scrolled.
  */
@@ -101,12 +102,12 @@ export class HTMLElementScrollable implements Scrollable {
   }
 
   attach(scrollGroup: ScrollGroup): void {
-    if ((this.element as any).scrollGroup == scrollGroup) {
+    if ((this.element as ScrollableElement).scrollGroup == scrollGroup) {
       return;
-    } else if ((this.element as any).scrollGroup) {
+    } else if ((this.element as ScrollableElement).scrollGroup) {
       throw new Error("Detach element from ScrollGroup first.");
     }
-    (this.element as any).scrollGroup = scrollGroup;
+    (this.element as ScrollableElement).scrollGroup = scrollGroup;
     this._scrollGroup = scrollGroup;
     this.element.addEventListener("scroll", this.onScrollEventListener);
     this.element.addEventListener("mousedown", this.onMouseEventListener);
@@ -116,7 +117,7 @@ export class HTMLElementScrollable implements Scrollable {
   }
 
   detach(): void {
-    (this.element as any).scrollGroup = null;
+    (this.element as ScrollableElement).scrollGroup = null;
     this.element.removeEventListener("scroll", this.onScrollEventListener);
     this.element.removeEventListener("mousedown", this.onMouseEventListener);
     this.element.removeEventListener("mouseenter", this.onMouseEventListener);
@@ -164,7 +165,7 @@ export class HTMLElementScrollable implements Scrollable {
     }
   }
 
-  onScrollEvent(event: Event): void {
+  onScrollEvent(_event: Event): void {
     /**
      * Scroll events will be sent for all elements that are scrolling
      * either programatically or invoked via gestures.
@@ -193,7 +194,6 @@ export class HTMLElementScrollable implements Scrollable {
 
   onMouseEvent(event: MouseEvent): void {
     // console.log(`Mouse Event(${event.type}): `, event);
-    const element = event.target;
     if (this.scrollGroup) {
       if (event.type == "mouseenter") {
         // this.scrollGroup.focussedScrollable = this;
