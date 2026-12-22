@@ -45,6 +45,7 @@ step() {
 # package-lock.json are gitignored.
 group_test() {
   step check-workflows scripts/local-ci check-workflows
+  step check-binaries scripts/local-ci check-binaries
   step install npm install
   step lint npm run lint
   step test npm test
